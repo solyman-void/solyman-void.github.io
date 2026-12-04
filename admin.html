@@ -98,7 +98,7 @@
         <form id="workForm">
           <div class="field-grid">
             <div><label for="title">Project title *</label><input id="title" required maxlength="180" placeholder="e.g. Fashion Film"></div>
-            <div><label for="category">Section *</label><select id="category" required><option value="projects">Projects</option><option value="reels">Reels</option><option value="breakdown">Breakdown</option><option value="bts">BTS</option></select></div>
+            <div><label for="category">Section *</label><select id="category" required><option value="music-videos">Music Videos</option><option value="comercial-ads">Comercial ads</option><option value="fashion-editorials">Fashion editorials</option><option value="brand-campaigns">Brand Campaigns</option><option value="products">Products</option><option value="short-movies">Short movies</option><option value="bts">BTS</option></select></div>
             <div><label for="mediaType">Media type *</label><select id="mediaType" required><option value="youtube">YouTube video</option><option value="image">Image from computer / URL</option><option value="video">Video URL (legacy)</option></select></div>
             <div><label for="sortOrder">Display order (smaller appears first)</label><input id="sortOrder" type="number" value="0" step="1"></div>
 
@@ -124,7 +124,7 @@
       <section class="panel">
         <div class="section-heading"><div><div class="eyebrow">YOUR CONTENT</div><h2>MANAGE WORK</h2></div><button id="refreshBtn" class="btn secondary" type="button">Refresh list</button></div>
         <div class="field-grid" style="margin-top:20px">
-          <div><label for="filterCategory">Filter section</label><select id="filterCategory"><option value="all">All work</option><option value="projects">Projects</option><option value="reels">Reels</option><option value="breakdown">Breakdown</option><option value="bts">BTS</option></select></div>
+          <div><label for="filterCategory">Filter section</label><select id="filterCategory"><option value="all">All work</option><option value="music-videos">Music Videos</option><option value="comercial-ads">Comercial ads</option><option value="fashion-editorials">Fashion editorials</option><option value="brand-campaigns">Brand Campaigns</option><option value="products">Products</option><option value="short-movies">Short movies</option><option value="bts">BTS</option></select></div>
           <div><label for="filterStatus">Publication status</label><select id="filterStatus"><option value="all">Published and hidden</option><option value="published">Published only</option><option value="hidden">Hidden only</option></select></div>
         </div>
         <div id="listStatus" class="status" role="status" aria-live="polite"></div><div id="workList" class="work-list"></div>
@@ -204,13 +204,20 @@
     $('imageUrlFallback').addEventListener('input',updateMediaFields);
 
     function resetForm(){
-      editingId=null;newlyUploadedPaths=[];$('workForm').reset();$('sortOrder').value='0';$('published').checked=false;
+      editingId=null;newlyUploadedPaths=[];$('workForm').reset();
+      [...$('category').options].forEach(option=>{if(option.dataset.legacy==='true')option.remove();});
+      $('category').value='music-videos';$('sortOrder').value='0';$('published').checked=false;
       $('formHeading').textContent='ADD NEW WORK';$('saveBtn').textContent='Save work';$('cancelEditBtn').classList.add('hidden');
       ['imagePreview','thumbnailPreview'].forEach(id=>{$(id).removeAttribute('src');$(id).classList.add('hidden');});
       updateMediaFields();setStatus(formStatus,'');
     }
     function fillForm(w){
-      resetForm();editingId=w.id;$('title').value=w.title||'';$('category').value=w.category||'projects';
+      resetForm();editingId=w.id;$('title').value=w.title||'';
+      const categorySelect=$('category'),currentCategory=w.category||'music-videos';
+      if(![...categorySelect.options].some(option=>option.value===currentCategory)){
+        const legacyOption=document.createElement('option');legacyOption.value=currentCategory;legacyOption.textContent='Current category: '+currentCategory;legacyOption.dataset.legacy='true';categorySelect.append(legacyOption);
+      }
+      categorySelect.value=currentCategory;
       $('mediaType').value=w.media_type||'youtube';$('mediaUrl').value=w.media_type!=='image'?(w.media_url||''):'';
       $('imageUrlFallback').value=w.media_type==='image'?(w.media_url||''):'';
       $('thumbnailUrl').value=w.thumbnail_url||'';$('description').value=w.description||'';$('sortOrder').value=String(w.sort_order??0);
